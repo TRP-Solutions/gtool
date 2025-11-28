@@ -8,16 +8,16 @@ body {
 }
 
 wrapper {
-	background-color:#B9E0F7;
-	position:absolute;
-	width:800px;
-	margin-left:-405px;
-	top:0px;
-	bottom:0px;
-	left:50%;
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	top: 0px;
+	bottom: 0px;
+	width: 1000px;
 	display: block;
 	border: 5px solid #EF4423;
 	border-right: 5px solid #EF4423;
+	background-color:#B9E0F7;
 }
 
 main {
@@ -72,9 +72,18 @@ button, input, textarea, select {
 	padding: 2px 5px 2px 5px;
 }
 
+.btn-working {
+	background-color: #c00;
+	color: #fff;
+}
+
 textarea {
 	width: 350px;
-	height: 69px;
+	height: 89px;
+}
+
+textarea#context {
+	height: 120px;
 }
 
 table.data {

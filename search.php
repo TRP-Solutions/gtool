@@ -39,6 +39,7 @@ $tr = $table->el('tr');
 $tr->el('th')->te('msgid');
 $tr->el('th')->te($primary);
 $tr->el('th')->te($local);
+$tr->el('th')->te('Context');
 
 if(!empty($_GET['search'])) {
 	$search = trim($mysqli->real_escape_string($_GET['search']));
@@ -48,12 +49,16 @@ else {
 	$where = 'TRUE';
 }
 
-$sql = "SELECT `msgid`.`id`,`msgid`.`msgid`,`primary`.`str` as 'primary',`local`.`str` as 'local'
-	FROM `msgid`
-	LEFT JOIN `msgstr` AS `primary` ON `msgid`.`id` = `primary`.`msgid_id` AND `primary`.`locale` = '$primary'
-	LEFT JOIN `msgstr` AS `local` ON `msgid`.`id` = `local`.`msgid_id` AND `local`.`locale` = '$local'
-	WHERE $where
-	ORDER BY `msgid`.`id` DESC LIMIT 50";
+$sql = "SELECT `msgid`.`id`,
+               `msgid`.`msgid`,
+               `msgid`.`context`,
+               `primary`.`str` as 'primary',
+               `local`.`str` as 'local'
+    FROM `msgid`
+    LEFT JOIN `msgstr` AS `primary` ON `msgid`.`id` = `primary`.`msgid_id` AND `primary`.`locale` = '$primary'
+    LEFT JOIN `msgstr` AS `local` ON `msgid`.`id` = `local`.`msgid_id` AND `local`.`locale` = '$local'
+    WHERE $where
+    ORDER BY `msgid`.`id` DESC LIMIT 50";
 
 
 $query = $mysqli->query($sql);
@@ -65,6 +70,16 @@ while($rs = $query->fetch_object()) {
 	$tr->el('td')->te($rs->msgid);
 	$tr->el('td')->te($rs->primary);
 	$tr->el('td')->te($rs->local);
+	$context = (string) $rs->context;
+	if ($context !== '') {
+		$short = substr($context, 0, 30);
+		if (strlen($context) > 30) {
+			$short .= '...';
+		}
+	} else {
+		$short = '';
+	}
+	$tr->el('td')->te($short);
 }
 
 Ufo::output('main',$html);

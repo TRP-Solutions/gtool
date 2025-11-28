@@ -13,7 +13,7 @@ foreach(LOCALES as $value) {
 }
 
 $field = implode(',',$field);
-$sql = "SELECT `msgid`,`usage`,$field
+$sql = "SELECT `msgid`,`usage`,`context`,$field
 	FROM `msgid`
 	$join
 	WHERE `id` = $msg_id";
@@ -23,6 +23,7 @@ $rs = $query->fetch_object();
 $html = new healDocument();
 $form = $html->form(null);
 $onsubmit = "Ufo.post('dialog','entry_edit.script.php',this);return false;";
+$create_context_ai = "this.disabled=true;this.value='Generating…';this.classList.add('btn-working');Ufo.post('dialog','entry_create_context_ai.php',this.form);return false;";
 $form->at(['onsubmit'=>$onsubmit]);
 
 $form->hidden('msg_id',$msg_id);
@@ -40,6 +41,11 @@ foreach(LOCALES as $value) {
 
 $form->el('br');
 
+$form->label('Context: ','context');
+$form->textarea('context',$rs->context);
+
+$form->el('br');
+
 $form->label('Usage: ','usage');
 $form->textarea('usage',$rs->usage)->at(['disabled']);
 
@@ -48,5 +54,6 @@ $form->el('br');
 $form->label();
 $form->submit('Save');
 $form->button('Close',"Ufo.abort('dialog')");
+$form->button('Generate Context with AI',$create_context_ai);
 
 Ufo::output('dialog',$html);

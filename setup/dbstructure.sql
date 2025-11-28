@@ -1,9 +1,10 @@
 CREATE TABLE `msgid` (
-	`id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-	`msgid` varchar(50) NOT NULL,
-	`usage` text NOT NULL DEFAULT '',
-	PRIMARY KEY (`id`),
-	UNIQUE KEY `msgid` (`msgid`)
+    `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+    `msgid` varchar(50) NOT NULL,
+    `usage` text NOT NULL DEFAULT '',
+    `description` text NOT NULL DEFAULT '',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `msgid` (`msgid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `msgstr` (

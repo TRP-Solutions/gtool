@@ -3,6 +3,7 @@ require_once __DIR__.'/header.php';
 
 if(empty($_POST['msgid'])) exit;
 $msgid = $mysqli->real_escape_string(trim($_POST['msgid']));
+$context = $mysqli->real_escape_string(trim($_POST['context']));
 
 $sql = "SELECT `id` FROM `msgid` WHERE `msgid`='$msgid'";
 if($mysqli->query($sql)->num_rows!==0) {
@@ -10,7 +11,7 @@ if($mysqli->query($sql)->num_rows!==0) {
 	exit;
 }
 
-$sql = "INSERT INTO `msgid` (`msgid`) VALUES ('$msgid')";
+$sql = "INSERT INTO `msgid` (`msgid`,`context`) VALUES ('$msgid','$context')";
 $mysqli->query($sql);
 
 $msgid_id = $mysqli->insert_id;
@@ -23,4 +24,5 @@ if(!empty($_POST['msgstr']) && $msgid_id) {
 	$mysqli->query($sql);
 }
 
+Ufo::update('main');
 Ufo::abort('dialog');

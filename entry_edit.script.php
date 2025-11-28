@@ -3,10 +3,11 @@ require_once __DIR__.'/header.php';
 
 if(empty($_POST['msg_id'])) exit;
 $msg_id = (int) $_POST['msg_id'];
-
 $msgid = $mysqli->real_escape_string($_POST['msgid']);
 
-$sql = "UPDATE `msgid` SET `msgid` = '$msgid' WHERE `id`='$msg_id'";
+$context = $mysqli->real_escape_string($_POST['context']);
+
+$sql = "UPDATE `msgid` SET `msgid` = '$msgid', `context` = '$context' WHERE `id`='$msg_id'";
 $mysqli->query($sql);
 
 foreach(LOCALES as $value) {
