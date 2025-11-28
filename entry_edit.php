@@ -24,6 +24,7 @@ $html = new healDocument();
 $form = $html->form(null);
 $onsubmit = "Ufo.post('dialog','entry_edit.script.php',this);return false;";
 $create_context_ai = "this.disabled=true;this.value='Generating…';this.classList.add('btn-working');Ufo.post('dialog','entry_create_context_ai.php',this.form);return false;";
+$translate_deepl = "this.disabled=true;this.value='Translating…';this.classList.add('btn-working');Ufo.post('dialog','entry_translate_deepl.php',this.form);return false;";
 $form->at(['onsubmit'=>$onsubmit]);
 
 $form->hidden('msg_id',$msg_id);
@@ -52,8 +53,11 @@ $form->textarea('usage',$rs->usage)->at(['disabled']);
 $form->el('br');
 
 $form->label();
-$form->submit('Save');
-$form->button('Close',"Ufo.abort('dialog')");
 $form->button('Generate Context with AI',$create_context_ai);
+$form->button('Translate with DeepL',$translate_deepl);
+$form->el('br');
+$form->submit('Save')->at(['class'=>'btn-primary'],true);
+$form->button('Close',"Ufo.abort('dialog')");
+
 
 Ufo::output('dialog',$html);

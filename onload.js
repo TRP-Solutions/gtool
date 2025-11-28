@@ -31,6 +31,22 @@ Ufo.callback_functions.reset_ai_button = function(){
 	}
 }
 
+Ufo.callback_functions.reset_deepl_button = function(){
+	var dialog = document.getElementById('dialog');
+	if(!dialog) return;
+	var inputs = dialog.getElementsByTagName('input');
+	for(var i = 0; i < inputs.length; i++){
+		var btn = inputs[i];
+		if(btn.type === 'button' && btn.disabled && btn.value.indexOf('Translating') === 0){
+			btn.disabled = false;
+			btn.value = 'Translate with DeepL';
+			if(btn.classList){
+				btn.classList.remove('btn-working');
+			}
+		}
+	}
+}
+
 Ufo.callback_functions.reset_action_button = function(){
 	var navs = document.getElementsByTagName('nav');
 	if(!navs.length) return;

@@ -69,7 +69,12 @@ button, input, textarea, select {
 	font-weight: inherit;
 	cursor: pointer;
 	margin: 2px;
-	padding: 2px 5px 2px 5px;
+	padding: 4px 7px 4px 7px;
+}
+
+[type="submit"] {
+	background-color: green;
+	color: #fff;
 }
 
 .btn-working {
