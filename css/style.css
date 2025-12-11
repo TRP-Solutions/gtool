@@ -58,7 +58,7 @@ label {
 	vertical-align:top;
 }
 
-button, input, textarea, select {
+button, input:not([type="checkbox"]), textarea, select {
   -webkit-appearance: none;
   border-radius: 2px;
 	border: 0px solid black;

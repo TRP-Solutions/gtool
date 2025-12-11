@@ -40,6 +40,7 @@ $tr->el('th')->te('msgid');
 $tr->el('th')->te($primary);
 $tr->el('th')->te($local);
 $tr->el('th')->te('Context');
+$tr->el('th')->te('L');
 
 if(!empty($_GET['search'])) {
 	$search = trim($mysqli->real_escape_string($_GET['search']));
@@ -52,6 +53,7 @@ else {
 $sql = "SELECT `msgid`.`id`,
                `msgid`.`msgid`,
                `msgid`.`context`,
+			   `msgid`.`locked`,
                `primary`.`str` as 'primary',
                `local`.`str` as 'local'
     FROM `msgid`
@@ -80,6 +82,7 @@ while($rs = $query->fetch_object()) {
 		$short = '';
 	}
 	$tr->el('td')->te($short);
+	$tr->el('td')->te(($rs->locked == 1 ? '🔒 ' : ''));
 }
 
 Ufo::output('main',$html);

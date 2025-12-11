@@ -6,8 +6,9 @@ $msg_id = (int) $_POST['msg_id'];
 $msgid = $mysqli->real_escape_string($_POST['msgid']);
 
 $context = $mysqli->real_escape_string($_POST['context']);
+$locked = $_POST['locked'] == "on" ? 1 : 0;
 
-$sql = "UPDATE `msgid` SET `msgid` = '$msgid', `context` = '$context' WHERE `id`='$msg_id'";
+$sql = "UPDATE `msgid` SET `msgid` = '$msgid', `context` = '$context', `locked` = '$locked' WHERE `id`='$msg_id'";
 $mysqli->query($sql);
 
 foreach(LOCALES as $value) {

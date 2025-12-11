@@ -1,6 +1,6 @@
 <?php
 class Design extends HealPlugin {
-	public static function button($parent, $value, $onclick) {
+	public static function button($parent, $value, $onclick = null) {
 		$input = $parent->el('input',['type'=>'button','value'=>$value]);
 		if($onclick) {
 			$input->at(['onclick'=>$onclick]);
@@ -31,6 +31,16 @@ class Design extends HealPlugin {
 			$input->at(['value'=>$value]);
 		return $input;
 	}
+
+	public static function checkbox($parent, $name, $id = null, $checked = false){
+		$checkbox = $parent->el('input',['type'=>'checkbox','name'=>$name]);
+		if(!is_null($id))
+			$checkbox->at(['id'=>$id],true);
+		if($checked)
+		$checkbox->at(['checked'],true);
+		return $checkbox;
+	}
+
 	public static function select($parent, $name, $id = null){
 		$select = $parent->el('select',['name'=>$name]);
 		if(!is_null($id))

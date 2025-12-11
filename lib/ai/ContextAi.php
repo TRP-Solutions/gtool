@@ -52,7 +52,7 @@ class ContextAi
             $promptParts[] = "Additional context: $extraContext.";
         }
         $promptParts[] = "Input $type: \"$trimmed\".";
-        $promptParts[] = "Return a short English description (maximum about 300 characters) that explains what this $type represents in the order workflow, how it is typically used by body shops / paint shops, and any important nuances. Do not include anything else.";
+        $promptParts[] = "Return a compact, machine-oriented English description (max ~300 characters) that defines the exact meaning of this $type within the order workflow used by car paint shops and auto repair workshops. Your description must clarify the term’s function, role, and intended usage so a translation engine can choose the correct sense. Output only the description—no examples, formatting, or extra text.";
 
         $prompt = implode(' ', $promptParts);
 

@@ -2,3 +2,6 @@ config.php
 language
 .htpasswd
 .htaccess
+action.php
+.DS_Store
+storage/

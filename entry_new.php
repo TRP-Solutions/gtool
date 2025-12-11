@@ -25,6 +25,5 @@ $form->label();
 $form->submit('Create');
 $form->button('Cancel',"Ufo.abort('dialog')");
 $form->button('Generate Context with AI',$create_context_ai);
-$form->button('Translate with DeepL',$translate_deepl);
 
 Ufo::output('dialog',$html);

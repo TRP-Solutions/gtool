@@ -13,7 +13,7 @@ foreach(LOCALES as $value) {
 }
 
 $field = implode(',',$field);
-$sql = "SELECT `msgid`,`usage`,`context`,$field
+$sql = "SELECT `msgid`,`usage`,`context`,`locked`,$field
 	FROM `msgid`
 	$join
 	WHERE `id` = $msg_id";
@@ -49,6 +49,11 @@ $form->el('br');
 
 $form->label('Usage: ','usage');
 $form->textarea('usage',$rs->usage)->at(['disabled']);
+
+$form->el('br');
+$form->label('Locked: ','locked');
+$checked = $rs->locked > 0 ? true : false;
+$form->checkbox('locked','locked',$checked);
 
 $form->el('br');
 
