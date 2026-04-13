@@ -1,7 +1,7 @@
 CREATE TABLE `msgid` (
     `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
     `msgid` varchar(50) NOT NULL,
-      `da_DK` text CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '',
+    `da_DK` text CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '',
     `en_GB` text CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '',
     `sv_SE` text CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '',
     `nb_NO` text CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '',
@@ -29,3 +29,8 @@ CREATE TABLE `msgstr` (
 	PRIMARY KEY (`msgid_id`,`locale`),
 	FOREIGN KEY (`msgid_id`) REFERENCES `msgid` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Add context and locked columns to msgid table
+ALTER TABLE `msgid`
+ADD COLUMN `context` TEXT NOT NULL DEFAULT '' AFTER `usage`,
+ADD COLUMN `locked` TINYINT(1) NOT NULL DEFAULT 0 AFTER `context`;

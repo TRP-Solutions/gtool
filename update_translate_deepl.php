@@ -129,6 +129,11 @@ function deepl_locale_to_lang(string $locale): string {
 	return $lang;
 }
 
+function deepl_source_locale_to_lang(string $locale): string {
+	$parts = explode('_', $locale, 2);
+	return strtoupper($parts[0]);
+}
+
 // Render a small status page showing pending entries and current state.
 function deepl_render_status(mysqli $mysqli, string $stateFile, string $sourceLocale, array $targetLocales): void {
 	$state = deepl_current_state($stateFile);
@@ -229,13 +234,15 @@ function deepl_handle_run(mysqli $mysqli, string $stateFile, string $sourceLocal
 			LIMIT $limit";
 
 	$query = $mysqli->query($sql);
+	$rowsInBatch = $query ? (int) $query->num_rows : 0;
 	$batchFound = 0;
 	$batchUpdated = 0;
+	$batchErrors = [];
 	$newLastId = $lastId;
 
 	if ($query) {
 		$translator = new DeeplTranslator(DEEPL_API_KEY, DEEPL_API_URL ?? 'https://api-free.deepl.com/v2/translate');
-		$sourceLangCode = deepl_locale_to_lang($sourceLocale);
+		$sourceLangCode = deepl_source_locale_to_lang($sourceLocale);
 
 		while ($row = $query->fetch_assoc()) {
 			$newLastId = (int) $row['id'];
@@ -276,16 +283,16 @@ function deepl_handle_run(mysqli $mysqli, string $stateFile, string $sourceLocal
 				$localeEsc = $mysqli->real_escape_string($locale);
 				$strEsc = $mysqli->real_escape_string($translated);
 
-				// Upsert translated value into msgstr for the given locale.
-				$checkSql = "SELECT 1 FROM `msgstr` WHERE `msgid_id` = $newLastId AND `locale` = '$localeEsc'";
-				$check = $mysqli->query($checkSql);
-				if ($check && $check->num_rows > 0) {
-					$mysqli->query("UPDATE `msgstr` SET `str` = '$strEsc' WHERE `msgid_id` = $newLastId AND `locale` = '$localeEsc'");
-				} else {
-					$mysqli->query("INSERT INTO `msgstr` (`msgid_id`,`locale`,`str`) VALUES ($newLastId,'$localeEsc','$strEsc')");
+				$writeSql = "INSERT INTO `msgstr` (`msgid_id`,`locale`,`str`) VALUES ($newLastId,'$localeEsc','$strEsc')
+					ON DUPLICATE KEY UPDATE `str` = VALUES(`str`)";
+				$writeResult = $mysqli->query($writeSql);
+				if (!$writeResult) {
+					$batchErrors[] = 'DB write failed for msgid_id ' . $newLastId . ', locale ' . $locale . ': ' . $mysqli->error;
+					continue;
 				}
 
-				if ($mysqli->affected_rows > 0) {
+				$values[$locale] = $translated;
+				if ($mysqli->affected_rows > 0 || $values[$locale] !== '') {
 					$state = deepl_current_state($stateFile);
 					$state['updated']++;
 					$state['heartbeat'] = time();
@@ -307,6 +314,9 @@ function deepl_handle_run(mysqli $mysqli, string $stateFile, string $sourceLocal
 	$html = new healDocument();
 	$html->te('Processed batch: ' . $batchFound . ' entries, updated ' . $batchUpdated . '.')->el('br');
 	$html->te('Total so far - attempted: ' . $latestState['found'] . ', updated: ' . $latestState['updated'] . '.')->el('br');
+	if (!empty($batchErrors)) {
+		$html->te($batchErrors[0])->el('br');
+	}
 	if ($latestState['running']) {
 		$form = $html->form(null);
 		$form->button('Stop processing', "Ufo.get('action','update_translate_deepl.php?action=stop')");
@@ -314,7 +324,7 @@ function deepl_handle_run(mysqli $mysqli, string $stateFile, string $sourceLocal
 	Ufo::output('output', $html);
 
 	// Decide whether to trigger the next batch or finish the run.
-	$shouldContinue = $latestState['running'] && $batchFound >= $limit;
+	$shouldContinue = $latestState['running'] && $rowsInBatch >= $limit;
 	if ($shouldContinue) {
 		Ufo::get('action', 'update_translate_deepl.php?action=run');
 	} else {

@@ -27,7 +27,6 @@ class DeeplTranslator
         }
 
         $params = [
-            'auth_key'    => $this->apiKey,
             'text'        => $trimmed,
             'target_lang' => strtoupper($targetLang),
         ];
@@ -45,6 +44,10 @@ class DeeplTranslator
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => http_build_query($params),
+            CURLOPT_HTTPHEADER     => [
+                'Authorization: DeepL-Auth-Key ' . $this->apiKey,
+                'Content-Type: application/x-www-form-urlencoded',
+            ],
             CURLOPT_TIMEOUT        => 15,
         ]);
 

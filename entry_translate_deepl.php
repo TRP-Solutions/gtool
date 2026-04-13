@@ -7,19 +7,31 @@ $source = array_merge($_GET ?? [], $_POST ?? []);
 $locales = LOCALES;
 $sourceLocale = $locales[0];
 $sourceLocaleField = strtolower($sourceLocale);
-$sourceLangCode = strtoupper(substr($sourceLocale, 0, 2));
+$mapLocaleToSourceLang = function (string $locale): string {
+    $parts = explode('_', $locale, 2);
+    return strtoupper($parts[0]);
+};
+$mapLocaleToDeepL = function (string $locale): string {
+    $parts = explode('_', $locale, 2);
+    $lang = strtoupper($parts[0]);
+    $region = isset($parts[1]) ? strtoupper($parts[1]) : '';
+    if ($lang === 'EN' && in_array($region, ['GB', 'US'], true)) {
+        return $lang . '-' . $region;
+    }
+    if ($lang === 'PT' && $region === 'BR') {
+        return 'PT-BR';
+    }
+    return $lang;
+};
+
+$sourceLangCode = $mapLocaleToSourceLang($sourceLocale);
 
 $context = isset($source['context']) ? trim((string) $source['context']) : '';
 
 $translator = new DeeplTranslator(DEEPL_API_KEY, DEEPL_API_URL);
 
-// Helper til at mappe Drupal-locale til DeepL target_lang (fx da_DK -> DA)
-$mapLocaleToDeepL = function (string $locale): string {
-    $parts = explode('_', $locale, 2);
-    return strtoupper($parts[0]);
-};
-
 $translations = [];
+$errors = [];
 
 // Skel mellem new og edit via msg_id
 $msgId = isset($source['msg_id']) ? (int) $source['msg_id'] : 0;
@@ -49,6 +61,10 @@ if ($sourceText !== '') {
         $targetLang = $mapLocaleToDeepL($locale);
         $translated = $translator->translate($sourceText, $targetLang, $sourceLangCode, $context);
         if ($translated === null || trim($translated) === '') {
+            $lastError = $translator->getLastError();
+            if ($lastError !== null && $lastError !== '') {
+                $errors[] = $locale . ': ' . $lastError;
+            }
             continue;
         }
 
@@ -75,6 +91,16 @@ if ($sourceText !== '') {
 // Sæt oversættelser ind i formularfelterne i dialogen
 foreach ($translations as $fieldName => $value) {
     Ufo::attribute($fieldName, 'value', $value);
+}
+
+if (empty($translations)) {
+    if ($sourceText === '') {
+        Ufo::log('DeepL translation skipped: source text is empty.');
+    } elseif (!empty($errors)) {
+        Ufo::log('DeepL translation failed.', $errors);
+    } else {
+        Ufo::log('DeepL translation returned no values.');
+    }
 }
 
 // Reset DeepL-knappen når svaret er modtaget
