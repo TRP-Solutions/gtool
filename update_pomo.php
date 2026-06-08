@@ -17,6 +17,13 @@ function make_po($locale,$output) {
 	$file = '# '.TITLE.' - Translation file ('.$locale.')'.PHP_EOL.PHP_EOL;
 	$primary = LOCALES[0];
 
+	$file .= 'msgid ""'.PHP_EOL;
+	$file .= 'msgstr ""'.PHP_EOL;
+	$file .= '"Project-Id-Version: '.TITLE.'\n"'.PHP_EOL;
+	$file .= '"PO-Revision-Date: '.date('Y-m-d H:iO').'\n"'.PHP_EOL;
+	$file .= '"Language: '.$locale.'\n"'.PHP_EOL;
+	$file .= '"Content-Type: text/plain; charset=UTF-8\n"'.PHP_EOL.PHP_EOL;
+
 	$sql = "SELECT `msgid`.`id`,`msgid`.`msgid`,`local`.`str` as 'local',`backup`.`str` as 'backup'
 		FROM `msgid`
 		LEFT JOIN `msgstr` AS `local` ON `msgid`.`id` = `local`.`msgid_id` AND `local`.`locale` = '$locale'
@@ -67,13 +74,15 @@ function make_po($locale,$output) {
 	$file_mo = $dir.'/messages.mo';
 
 	$output->te('Compiling MO ('.$file_mo.')')->el('br');
-	$exec = PATH_BIN."/msgfmt $file_po -o $file_mo";
-	system($exec, $retval);
+	$command  = PATH_BIN."/msgfmt $file_po -o $file_mo 2>&1";
+	$result = [];
+	$result_code = 0;
+	exec($command, $result, $result_code);
 
-	if($retval) {
+	if($result_code) {
 		$output->te('Error: messages.mo not created')->el('br');
-		$output->te($exec)->el('br');
-		return;
+		$output->te($command)->el('br');
+		$output->te(implode(PHP_EOL,$result),true)->el('br');
 	}
 	unlink($file_po);
 	$output->te('Done')->el('br');
