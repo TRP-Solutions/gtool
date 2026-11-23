@@ -139,17 +139,17 @@ function context_ai_handle_run(mysqli $mysqli, string $stateFile, string $primar
 	$lastId = (int) $state['last_id'];
 
 	$sql = "SELECT `msgid`.`id`,
-			   `msgid`.`msgid`,
-			   `msgid`.`context`,
-			   `primary`.`str` AS `primary`
-	        FROM `msgid`
-	        LEFT JOIN `msgstr` AS `primary`
-	          ON `msgid`.`id` = `primary`.`msgid_id`
-	         AND `primary`.`locale` = '$primaryLocale'
-	        WHERE (`msgid`.`context` IS NULL OR `msgid`.`context` = '')
-	          AND `msgid`.`id` > $lastId
-	        ORDER BY `msgid`.`id` ASC
-	        LIMIT $limit";
+			`msgid`.`msgid`,
+			`msgid`.`context`,
+			`primary`.`str` AS `primary`
+			FROM `msgid`
+			LEFT JOIN `msgstr` AS `primary`
+			ON `msgid`.`id` = `primary`.`msgid_id`
+			AND `primary`.`locale` = '$primaryLocale'
+			WHERE (`msgid`.`context` IS NULL OR `msgid`.`context` = '')
+			AND `msgid`.`id` > $lastId
+			ORDER BY `msgid`.`id` ASC
+			LIMIT $limit";
 
 	$query = $mysqli->query($sql);
 	$batchFound = 0;
@@ -157,7 +157,7 @@ function context_ai_handle_run(mysqli $mysqli, string $stateFile, string $primar
 	$newLastId = $lastId;
 
 	if ($query) {
-		$contextAi = new ContextAi('en', 'order management');
+		$contextAi = new ContextAi();
 		while ($row = $query->fetch_assoc()) {
 			$batchFound++;
 			$newLastId = (int) $row['id'];
@@ -171,7 +171,7 @@ function context_ai_handle_run(mysqli $mysqli, string $stateFile, string $primar
 			$extraContext = 'Main text/translation used for context: "' . $primaryText . '"';
 			$extraContext .= ' Original msgid/key used in source code: "' . $msgid . '"';
 
-			$result = $contextAi->generateContext($primaryText, 'en', 'order management', $extraContext);
+			$result = $contextAi->generateContext($primaryText, null, null, $extraContext);
 			$contextText = trim((string) ($result['description'] ?? ''));
 			if ($contextText === '') {
 				continue;

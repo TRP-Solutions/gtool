@@ -142,8 +142,8 @@ function deepl_render_status(mysqli $mysqli, string $stateFile, string $sourceLo
 	$sql = "SELECT COUNT(*) AS total
 			FROM `msgid`
 			LEFT JOIN `msgstr` AS `source`
-			  ON `msgid`.`id` = `source`.`msgid_id`
-			 AND `source`.`locale` = '$sourceLocaleEsc'
+			ON `msgid`.`id` = `source`.`msgid_id`
+			AND `source`.`locale` = '$sourceLocaleEsc'
 			WHERE `source`.`str` IS NOT NULL AND $missingCondition";
 	$result = $mysqli->query($sql);
 	$pending = $result ? (int) $result->fetch_row()[0] : 0;
@@ -220,16 +220,16 @@ function deepl_handle_run(mysqli $mysqli, string $stateFile, string $sourceLocal
 	$sourceLocaleEsc = $mysqli->real_escape_string($sourceLocale);
 
 	$sql = "SELECT `msgid`.`id`,
-			   `msgid`.`msgid`,
-			   `msgid`.`context`,
-			   `source`.`str` AS `source_str`
+			`msgid`.`msgid`,
+			`msgid`.`context`,
+			`source`.`str` AS `source_str`
 			FROM `msgid`
 			LEFT JOIN `msgstr` AS `source`
-			  ON `msgid`.`id` = `source`.`msgid_id`
-			 AND `source`.`locale` = '$sourceLocaleEsc'
+			ON `msgid`.`id` = `source`.`msgid_id`
+			AND `source`.`locale` = '$sourceLocaleEsc'
 			WHERE `source`.`str` IS NOT NULL
-			  AND $missingCondition
-			  AND `msgid`.`id` > $lastId
+			AND $missingCondition
+			AND `msgid`.`id` > $lastId
 			ORDER BY `msgid`.`id` ASC
 			LIMIT $limit";
 

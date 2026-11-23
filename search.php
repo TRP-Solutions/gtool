@@ -51,16 +51,16 @@ else {
 }
 
 $sql = "SELECT `msgid`.`id`,
-               `msgid`.`msgid`,
-               `msgid`.`context`,
-			   `msgid`.`locked`,
-               `primary`.`str` as 'primary',
-               `local`.`str` as 'local'
-    FROM `msgid`
-    LEFT JOIN `msgstr` AS `primary` ON `msgid`.`id` = `primary`.`msgid_id` AND `primary`.`locale` = '$primary'
-    LEFT JOIN `msgstr` AS `local` ON `msgid`.`id` = `local`.`msgid_id` AND `local`.`locale` = '$local'
-    WHERE $where
-    ORDER BY `msgid`.`id` DESC LIMIT 50";
+			`msgid`.`msgid`,
+			`msgid`.`context`,
+			`msgid`.`locked`,
+			`primary`.`str` as 'primary',
+			`local`.`str` as 'local'
+	FROM `msgid`
+	LEFT JOIN `msgstr` AS `primary` ON `msgid`.`id` = `primary`.`msgid_id` AND `primary`.`locale` = '$primary'
+	LEFT JOIN `msgstr` AS `local` ON `msgid`.`id` = `local`.`msgid_id` AND `local`.`locale` = '$local'
+	WHERE $where
+	ORDER BY `msgid`.`id` DESC LIMIT 50";
 
 
 $query = $mysqli->query($sql);
